@@ -1,6 +1,12 @@
 export async function onRequestPost(context) {
   try {
-    const { content } = await context.request.json();
+    const { content, pin } = await context.request.json();
+
+    // Validasi PIN dari Environment Variable Cloudflare
+    const validPin = context.env.ACCESS_PIN;
+    if (!validPin || pin !== validPin) {
+      return Response.json({ error: 'PIN salah atau tidak valid.' }, { status: 401 });
+    }
 
     if (!content || typeof content !== 'string' || !content.trim()) {
       return Response.json({ error: 'Teks tidak boleh kosong.' }, { status: 400 });
@@ -10,7 +16,6 @@ export async function onRequestPost(context) {
       return Response.json({ error: 'Teks maksimal 100.000 karakter.' }, { status: 400 });
     }
 
-    // Generate ID acak 7 karakter
     const id = crypto.randomUUID().replace(/-/g, '').slice(0, 7);
 
     await context.env.DB.prepare(
