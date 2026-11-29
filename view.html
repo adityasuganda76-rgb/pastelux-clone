@@ -42,17 +42,18 @@
       word-wrap: break-word;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.9rem;
-      line-height: 1.6;
+      line-height: 1.7;
       color: #1f2937;
     }
-    /* Styling agar link terlihat jelas dan rapi */
     pre a {
-      color: #2563eb;
+      color: #111827;
+      font-weight: 700;
       text-decoration: underline;
+      text-underline-offset: 3px;
       word-break: break-all;
     }
     pre a:hover {
-      color: #1d4ed8;
+      color: #4b5563;
     }
   </style>
 </head>
@@ -78,7 +79,6 @@
     const pasteEl = document.getElementById('pasteContent');
     let rawText = '';
 
-    // Fungsi aman: escape karakter HTML dulu, lalu ubah URL http/https jadi tag <a>
     function linkifySafe(text) {
       const escaped = text
         .replace(/&/g, '&amp;')
