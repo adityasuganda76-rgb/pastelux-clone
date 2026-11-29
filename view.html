@@ -45,6 +45,15 @@
       line-height: 1.6;
       color: #1f2937;
     }
+    /* Styling agar link terlihat jelas dan rapi */
+    pre a {
+      color: #2563eb;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+    pre a:hover {
+      color: #1d4ed8;
+    }
   </style>
 </head>
 <body>
@@ -67,6 +76,22 @@
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
     const pasteEl = document.getElementById('pasteContent');
+    let rawText = '';
+
+    // Fungsi aman: escape karakter HTML dulu, lalu ubah URL http/https jadi tag <a>
+    function linkifySafe(text) {
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+
+      const urlRegex = /(https?:\/\/[^\s<]+)/g;
+      return escaped.replace(urlRegex, (url) => {
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+      });
+    }
 
     if (!id) {
       pasteEl.textContent = 'ID tidak ditemukan.';
@@ -74,7 +99,12 @@
       fetch(`/api/get?id=${encodeURIComponent(id)}`)
         .then(res => res.json())
         .then(data => {
-          pasteEl.textContent = data.content || data.error || 'Teks tidak ditemukan.';
+          if (data.content) {
+            rawText = data.content;
+            pasteEl.innerHTML = linkifySafe(data.content);
+          } else {
+            pasteEl.textContent = data.error || 'Teks tidak ditemukan.';
+          }
         })
         .catch(() => {
           pasteEl.textContent = 'Gagal memuat data.';
@@ -88,7 +118,7 @@
     });
 
     document.getElementById('copyTextBtn').addEventListener('click', (e) => {
-      navigator.clipboard.writeText(pasteEl.textContent);
+      navigator.clipboard.writeText(rawText || pasteEl.textContent);
       e.target.textContent = 'Copied!';
       setTimeout(() => e.target.textContent = 'Copy Text', 1500);
     });
