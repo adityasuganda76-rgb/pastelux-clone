@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pastelux — Paste, publish, and share.</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background-color: #ffffff;
+      color: #111827;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: auto;
+      text-align: center;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.35rem; }
+    .subtitle { color: #6b7280; font-size: 0.95rem; margin-bottom: 2rem; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #f3f4f6;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      padding: 1.5rem;
+      text-align: left;
+    }
+    textarea {
+      width: 100%;
+      height: 260px;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #1f2937;
+    }
+    textarea::placeholder { color: #9ca3af; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+    }
+    .char-count { font-size: 0.8rem; color: #9ca3af; }
+    button {
+      background-color: #e5e7eb;
+      color: #6b7280;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 1.25rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: not-allowed;
+      transition: all 0.2s;
+    }
+    button.active {
+      background-color: #111827;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    button.active:hover { background-color: #374151; }
+    footer { font-size: 0.75rem; color: #9ca3af; display: flex; gap: 1rem; }
+    footer a { color: #9ca3af; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div></div>
+  <main class="container">
+    <h1>Pastelux</h1>
+    <p class="subtitle">Paste, publish, and share.</p>
+
+    <div class="card">
+      <textarea id="content" placeholder="Paste your text..."></textarea>
+      <div class="card-footer">
+        <span class="char-count" id="charCount">0 characters</span>
+        <button id="publishBtn" disabled>Publish</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>© 2026 Pastelux</span>
+    <a href="#">Terms</a>
+    <a href="#">Privacy</a>
+  </footer>
+
+  <script>
+    const textarea = document.getElementById('content');
+    const charCount = document.getElementById('charCount');
+    const publishBtn = document.getElementById('publishBtn');
+
+    textarea.addEventListener('input', () => {
+      const len = textarea.value.length;
+      charCount.textContent = `${len} character${len === 1 ? '' : 's'}`;
+      if (textarea.value.trim().length > 0) {
+        publishBtn.disabled = false;
+        publishBtn.classList.add('active');
+      } else {
+        publishBtn.disabled = true;
+        publishBtn.classList.remove('active');
+      }
+    });
+
+    publishBtn.addEventListener('click', async () => {
+      const content = textarea.value;
+      if (!content.trim()) return;
+
+      publishBtn.disabled = true;
+      publishBtn.textContent = 'Publishing...';
+
+      try {
+        const res = await fetch('/api/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content })
+        });
+        const data = await res.json();
+        if (data.id) {
+          window.location.href = `/view.html?id=${data.id}`;
+        } else {
+          alert(data.error || 'Gagal mempublikasikan teks.');
+          publishBtn.disabled = false;
+          publishBtn.textContent = 'Publish';
+        }
+      } catch (err) {
+        alert('Terjadi kesalahan jaringan.');
+        publishBtn.disabled = false;
+        publishBtn.textContent = 'Publish';
+      }
+    });
+  </script>
+</body>
+</html>
