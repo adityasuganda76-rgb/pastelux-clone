@@ -239,7 +239,7 @@
         }
 
         if (data.id) {
-          window.location.href = `/view.html?id=${data.id}`;
+          window.location.href = `/${data.id}`;
         } else {
           alert(data.error || 'Gagal mempublikasikan teks.');
           publishBtn.disabled = false;
